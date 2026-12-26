@@ -90,11 +90,13 @@ target_link_libraries(agentd_lib PUBLIC wazuhext pthread agent_metadata config
                                         wazuh_modulesd_lib wazuh https_client)
 
 if(UNIX)
-  target_link_libraries(agentd_lib PUBLIC dl)
-  if(NOT APPLE)
+  if(CMAKE_DL_LIBS)
+    target_link_libraries(agentd_lib PUBLIC ${CMAKE_DL_LIBS})
+  endif()
+  if(NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
     target_link_libraries(agentd_lib PUBLIC rt)
-  endif(NOT APPLE)
-endif(UNIX)
+  endif()
+endif()
 
 # Build Windows libraries (needed by Makefile for final win32 executables)
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")

@@ -24,7 +24,6 @@ set_target_properties(
 
 target_link_libraries(schema_validator_test_tool PRIVATE schema_validator pthread)
 
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows" AND NOT CMAKE_SYSTEM_NAME STREQUAL
-                                                "Darwin")
-  target_link_libraries(schema_validator_test_tool PRIVATE dl)
+if(CMAKE_DL_LIBS)
+  target_link_libraries(schema_validator_test_tool PRIVATE ${CMAKE_DL_LIBS})
 endif()

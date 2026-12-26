@@ -351,6 +351,27 @@ elseif(IS_LINUX)
       --without-nghttp2
       --without-zstd
       ${CURL_BUILD_FLAG})
+elseif(CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+  set(CURL_CONFIGURE_CMD
+      ${CMAKE_COMMAND}
+      -E
+      env
+      ${DEPS_CFLAGS_ENV}
+      "CPPFLAGS=-fPIC -I${EXTERNAL_DIR}/openssl/include -I${EXTERNAL_DIR}/zlib"
+      "LDFLAGS=-L${EXTERNAL_DIR}/openssl -L${EXTERNAL_DIR}/zlib"
+      "LIBS=-lpthread"
+      ${EXTERNAL_DIR}/curl/configure
+      --with-openssl=${EXTERNAL_DIR}/openssl
+      --with-ca-bundle=/etc/ssl/cert.pem
+      --without-apple-sectrust
+      --with-zlib
+      --disable-ldap
+      --without-libidn2
+      --without-brotli
+      --without-nghttp2
+      --without-librtmp
+      --without-zstd
+      --without-libpsl)
 else() # Darwin
   set(CURL_CONFIGURE_CMD
       ${CMAKE_COMMAND}
@@ -567,7 +588,8 @@ if(NOT IS_WINDOWS)
       SOURCE_DIR ${EXTERNAL_DIR}/bzip2
       CONFIGURE_COMMAND ""
       BUILD_COMMAND ${CMAKE_MAKE_PROGRAM}
-                    "CFLAGS=-fpic -Wall -O2 -D_FILE_OFFSET_BITS=64${DEPS_CFLAGS_EXTRA}" libbz2.a
+              "CC=${CMAKE_C_COMPILER}"
+              "CFLAGS=-fpic -Wall -O2 -D_FILE_OFFSET_BITS=64${DEPS_CFLAGS_EXTRA}" libbz2.a
       BUILD_IN_SOURCE TRUE
       INSTALL_COMMAND ""
       BUILD_BYPRODUCTS ${EXTERNAL_DIR}/bzip2/libbz2.a)
@@ -1611,7 +1633,8 @@ set(WAZUHEXT_WHOLE_LIBS
 # Add curl on supported platforms
 if(IS_LINUX
    OR IS_DARWIN
-   OR IS_WINDOWS)
+   OR IS_WINDOWS
+   OR CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
   list(APPEND WAZUHEXT_WHOLE_LIBS ext_curl)
 endif()
 
@@ -1707,6 +1730,16 @@ elseif(IS_WINDOWS)
       ${CMAKE_CURRENT_BINARY_DIR}/libwazuhext.def --output-delaylib
       ${SRC_FOLDER}/build/lib/libwazuhext.lib
     COMMENT "Creating delay-import library libwazuhext.lib")
+
+elseif(CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+  # OpenBSD: dl and rt functionality is provided by libc
+  target_link_libraries(
+    wazuhext
+    PRIVATE "-Wl,--whole-archive"
+            ${WAZUHEXT_WHOLE_LIBS}
+            "-Wl,--no-whole-archive"
+            m
+            pthread)
 
 else()
   # Linux: --whole-archive + system libs

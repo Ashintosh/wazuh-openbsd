@@ -12,7 +12,7 @@
 #define _GNU_SOURCE
 #endif
 
-#if defined(__linux__) || defined(__MACH__) || defined(FreeBSD) || defined(OpenBSD)
+#if defined(__linux__) || defined(__MACH__) || defined(FreeBSD) || defined(OpenBSD) || defined(__OpenBSD__)
 
 #include "wm_control.h"
 #include <cJSON.h>

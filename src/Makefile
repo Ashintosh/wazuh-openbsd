@@ -379,6 +379,10 @@ winagent: ${WAZUH_LIB_OUTPUT_PATH}${LIBGCC_S_NAME} ${WAZUH_LIB_OUTPUT_PATH}${LIB
 
 #### Wazuh cmake ###
 
+ifeq ($(shell uname -s),OpenBSD)
+    CMAKE_OPTS += -DCMAKE_MAKE_PROGRAM=$(shell command -v gmake)
+endif
+
 build_wazuh_cmake:
 	mkdir -p build && cd build && cmake .. -DTARGET=${TARGET} ${CMAKE_OPTS} ${WAZUH_RELEASE_TYPE} ${WAZUH_TEST} ${CMAKE_ENGINE_OPTS} && ${MAKE}
 
@@ -395,7 +399,12 @@ build-external:
 	cd build/external && $(MAKE) all
 # deps-recipe: end
 
-TAR := tar -xf
+ifeq ($(shell uname -s),OpenBSD)
+    TAR := gtar -xf
+else
+    TAR := tar -xf
+endif
+
 GUNZIP := gunzip
 GZIP := gzip
 CURL := curl -so

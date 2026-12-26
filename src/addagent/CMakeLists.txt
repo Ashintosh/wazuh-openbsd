@@ -67,11 +67,13 @@ endif()
 target_link_libraries(addagent_lib PUBLIC wazuhext pthread wazuh)
 
 if(UNIX)
-  target_link_libraries(addagent_lib PUBLIC dl)
-  if(NOT APPLE)
+  if(CMAKE_DL_LIBS)
+    target_link_libraries(addagent_lib PUBLIC ${CMAKE_DL_LIBS})
+  endif()
+  if(NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
     target_link_libraries(addagent_lib PUBLIC rt)
-  endif(NOT APPLE)
-endif(UNIX)
+  endif()
+endif()
 
 # Build Windows library
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
